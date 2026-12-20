@@ -1,0 +1,164 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows (x64, arm64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build Windows installers
+        run: |
+          for target in windows_x64 windows_arm64; do
+            go tool nsgo build -target "$target" -output dist
+          done
+      - name: Stage assets
+        run: |
+          mkdir -p release
+          cp dist/releases/batu-*-windows-*-setup.exe release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: release/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux (x64, arm64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build Linux packages
+        run: |
+          for target in linux_x64 linux_arm64; do
+            go tool nsgo build -target "$target" -output dist
+          done
+      - name: Create zip archives and RPMs
+        run: |
+          set -euo pipefail
+          version="$(awk '/^version:/{print $2}' nsgo.yaml)"
+          mkdir -p release
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+          for pair in "x64:amd64" "arm64:arm64"; do
+            arch="${pair%%:*}"
+            goarch="${pair##*:}"
+            app="dist/Batu-${version}-linux_${arch}"
+            (cd "$app" && zip -q -r "../../release/batu-${version}-linux-${arch}.zip" .)
+            cat > "/tmp/nfpm-${arch}.yaml" <<YAML
+          name: batu
+          arch: ${goarch}
+          platform: linux
+          version: ${version}
+          section: sound
+          priority: optional
+          maintainer: OfficialDiLi
+          description: Private, offline speech-to-text
+          contents:
+            - src: ${app}/Batu
+              dst: /usr/bin/batu
+            - src: ${app}/THIRD_PARTY_NOTICES.txt
+              dst: /usr/share/doc/batu/THIRD_PARTY_NOTICES.txt
+            - src: ${app}/dev.nsgo.batu.desktop
+              dst: /usr/share/applications/dev.nsgo.batu.desktop
+            - src: ${app}/dev.nsgo.batu.png
+              dst: /usr/share/icons/hicolor/256x256/apps/dev.nsgo.batu.png
+          YAML
+            "$(go env GOPATH)/bin/nfpm" pkg --config "/tmp/nfpm-${arch}.yaml" --target "release/batu-${version}-linux-${arch}.rpm"
+            cp "dist/releases/batu-${version}-linux-${arch}.deb" release/
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: release/*
+          if-no-files-found: error
+
+  android:
+    name: Android (arm64, x64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Ensure Android NDK (needed for android_x64)
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if ! ls -d "$sdk"/ndk/* >/dev/null 2>&1; then
+            yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.3.13750724" >/dev/null
+          fi
+      - name: Build Android APKs
+        run: |
+          for target in android_arm64 android_x64; do
+            go tool nsgo build -target "$target" -output dist
+          done
+      - name: Stage assets
+        run: |
+          mkdir -p release
+          cp dist/releases/batu-*-android-*.apk release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: release/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS (universal)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build universal app and DMG
+        run: go tool nsgo build -target macos_universal -output dist
+      - name: Package .app and .dmg
+        run: |
+          set -euo pipefail
+          version="$(awk '/^version:/{print $2}' nsgo.yaml)"
+          mkdir -p release
+          ditto -c -k --keepParent "dist/Batu-${version}-macos_universal/Batu.app" "release/batu-${version}-macos-universal.zip"
+          cp "dist/releases/batu-${version}-macos-universal.dmg" release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: release/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux, android, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Checksums and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          (cd artifacts && sha256sum * > SHA256SUMS.txt)
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "Batu $TAG" --generate-notes
+          fi
+          gh release upload "$TAG" artifacts/* -R "$GITHUB_REPOSITORY" --clobber
