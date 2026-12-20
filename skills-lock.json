@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "stage": {
+      "commit": "d592ed4aef4ba7331b1369e8b070835d6fb8eced",
+      "computedHash": "96ee43acd307486a4dd828b08c36aec69ac797b20108b4930fe06c7a82a91dbc",
+      "skillPath": "skills/stage/SKILL.md",
+      "source": "nsgo-dev/nsgo-stage",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

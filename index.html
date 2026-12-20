@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batu — Offline speech to text</title>
+  <link rel="icon" type="image/png" href="assets/Icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            cactus: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+              950: '#022c22'
+            },
+            obsidian: {
+              950: '#090b0a',
+              900: '#0f1311',
+              850: '#141a17',
+              800: '#1a221e',
+              700: '#25302a'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-zinc-50 dark:bg-obsidian-950 text-zinc-900 dark:text-zinc-100 font-sans antialiased min-h-screen flex flex-col transition-colors">
+
+  <!-- Header -->
+  <header class="w-full max-w-4xl mx-auto px-6 py-6 flex items-center justify-between border-b border-zinc-200 dark:border-obsidian-700">
+    <a href="#" class="flex items-center gap-3">
+      <img src="logo.png" alt="Batu logo" class="w-10 h-10 rounded-xl object-cover shrink-0" />
+      <div>
+        <div class="text-lg font-semibold tracking-tight leading-tight">Batu</div>
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Offline speech to text</div>
+      </div>
+    </a>
+
+    <div class="flex items-center gap-2">
+      <a href="https://github.com/OfficialDiLi/batu" target="_blank" rel="noopener noreferrer" aria-label="Batu on GitHub" title="GitHub" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-obsidian-850 border border-zinc-200 dark:border-obsidian-700 hover:bg-zinc-100 dark:hover:bg-obsidian-800 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.05.78 2.12v3.14c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
+      </a>
+
+      <button
+        id="theme-toggle"
+      type="button"
+      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-obsidian-850 border border-zinc-200 dark:border-obsidian-700 hover:bg-zinc-100 dark:hover:bg-obsidian-800 text-xs font-medium transition"
+    >
+      <span id="theme-label">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero & Features -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-6 py-12 sm:py-16 flex flex-col justify-center gap-6">
+    <section class="rounded-2xl bg-white dark:bg-obsidian-900 border border-zinc-200 dark:border-obsidian-700 p-7 sm:p-10">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12]">
+        Private speech-to-text, completely offline.
+      </h1>
+      <p class="mt-4 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Record with your microphone or open a WAV file. Everything stays on your device.
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a
+          href="https://github.com/OfficialDiLi/batu/releases/latest"
+          target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-cactus-600 hover:bg-cactus-500 dark:bg-cactus-500 dark:hover:bg-cactus-400 text-white text-sm font-semibold transition"
+        >
+          <span>Get Batu</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </a>
+        <span class="text-xs text-zinc-500 dark:text-zinc-400 px-1">macOS · Linux · Windows · iOS · Android</span>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-white dark:bg-obsidian-900 border border-zinc-200 dark:border-obsidian-700 p-5 sm:p-7 flex flex-col items-center gap-4">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">See Batu in action</h2>
+      <video src="batu_promo.mp4" class="w-full max-w-3xl h-auto rounded-xl border border-zinc-200 dark:border-obsidian-700 bg-black" autoplay muted loop playsinline controls></video>
+    </section>
+
+    <section id="features" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="rounded-2xl bg-white dark:bg-obsidian-900 border border-zinc-200 dark:border-obsidian-700 p-5">
+        <div class="w-8 h-8 rounded-lg bg-cactus-500/15 border border-cactus-500/30 text-cactus-600 dark:text-cactus-400 flex items-center justify-center mb-3">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <h2 class="text-sm font-semibold">100% Offline</h2>
+        <p class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          Audio is processed locally and never leaves your device.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-obsidian-900 border border-zinc-200 dark:border-obsidian-700 p-5">
+        <div class="w-8 h-8 rounded-lg bg-cactus-500/15 border border-cactus-500/30 text-cactus-600 dark:text-cactus-400 flex items-center justify-center mb-3">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" x2="12" y1="19" y2="22"></line>
+          </svg>
+        </div>
+        <h2 class="text-sm font-semibold">Live Mic &amp; WAV</h2>
+        <p class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          Capture speech live with a waveform view or import a WAV file.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-obsidian-900 border border-zinc-200 dark:border-obsidian-700 p-5">
+        <div class="w-8 h-8 rounded-lg bg-cactus-500/15 border border-cactus-500/30 text-cactus-600 dark:text-cactus-400 flex items-center justify-center mb-3">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m5 8 6 6"></path>
+            <path d="m4 14 6-6 2-3"></path>
+            <path d="M2 5h12"></path>
+            <path d="M7 2h1"></path>
+            <path d="m22 22-5-10-5 10"></path>
+            <path d="M14 18h6"></path>
+          </svg>
+        </div>
+        <h2 class="text-sm font-semibold">7 Languages</h2>
+        <p class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          Transcribe in English, German, French, Spanish, Italian, Dutch, or Polish with local history.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full max-w-4xl mx-auto px-6 py-6 border-t border-zinc-200 dark:border-obsidian-700 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+    <span>Batu</span>
+    <div class="flex items-center gap-3">
+      <span>Offline speech to text</span>
+      <a href="https://github.com/OfficialDiLi/batu" target="_blank" rel="noopener noreferrer" aria-label="Batu on GitHub" class="inline-flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-zinc-100 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.05.78 2.12v3.14c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const label = document.getElementById('theme-label');
+
+    function syncLabel() {
+      label.textContent = root.classList.contains('dark') ? 'Light' : 'Dark';
+    }
+
+    toggle.addEventListener('click', () => {
+      root.classList.toggle('dark');
+      syncLabel();
+    });
+    syncLabel();
+  </script>
+</body>
+</html>
